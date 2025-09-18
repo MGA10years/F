@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>1年4組ワクワク遊戯黙示録</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      background: radial-gradient(circle at center, #013220, #000000);
+      color: gold;
+      text-align: center;
+      padding: 50px;
+      font-size: 18px;
+      min-height: 100vh;
+    }
+    h1 {
+      color: gold;
+      text-shadow: 0 0 10px red, 0 0 20px orange, 0 0 30px yellow;
+      font-size: 48px;
+      margin-bottom: 30px;
+      letter-spacing: 3px;
+    }
+    .money {
+      font-size: 28px;
+      margin: 20px;
+      color: #fff;
+      text-shadow: 0 0 5px gold;
+    }
+    label {
+      color: white;
+      font-weight: bold;
+    }
+    input {
+      width: 100px;
+      text-align: center;
+      font-size: 18px;
+      padding: 5px;
+      margin: 8px;
+      border-radius: 8px;
+      border: 2px solid gold;
+    }
+    button {
+      margin: 15px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      background: linear-gradient(145deg, #444, #111);
+      color: white;
+      box-shadow: 0 0 10px gold;
+      transition: all 0.2s ease;
+    }
+    button:hover:not(:disabled) {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px gold, 0 0 40px red;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #message {
+      margin-top: 30px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #ffdf00;
+      text-shadow: 0 0 10px black;
+    }
+    /* 背景にカードとチップ風の模様 */
+    body::before {
+      content: "♦ ♣ ♥ ♠";
+      font-size: 200px;
+      color: rgba(255, 215, 0, 0.1);
+      position: absolute;
+      top: 20%;
+      left: 10%;
+      transform: rotate(-20deg);
+      z-index: -1;
+    }
+    body::after {
+      content: "♠ ♥ ♦ ♣";
+      font-size: 180px;
+      color: rgba(255, 0, 0, 0.1);
+      position: absolute;
+      bottom: 10%;
+      right: 15%;
+      transform: rotate(15deg);
+      z-index: -1;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 34px; }
+      .money { font-size: 22px; }
+      input { width: 80px; font-size: 16px; }
+      button { font-size: 18px; padding: 10px 20px; }
+      #message { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>1年4組ワクワク遊戯黙示録</h1>
+  <div class="money">持ちMC: <span id="balance">160</span></div>
+  
+  <label>掛けMC（10単位）:</label>
+  <input type="number" id="bet" min="10" step="10"><br>
+  
+  <label>倍率（整数）:</label>
+  <input type="number" id="multiplier" min="0" step="1"><br><br>
+  
+  <label>パスワード:</label>
+  <input type="password" id="password">
+  <button onclick="checkPassword()">OK</button>
+  <div>
+    <button onclick="play()" disabled id="playBtn">🎲 実行 🎲</button>
+  </div>
+  
+  <div id="message"></div>
+  <script>
+    let balance = 160;
+    function checkPassword() {
+      const pw = document.getElementById("password").value;
+      if (pw === "14") {
+        document.getElementById("message").innerText = "パスワード認証成功！倍率を入力して実行できます。";
+        document.getElementById("playBtn").disabled = false;
+      } else {
+        document.getElementById("message").innerText = "パスワードが違います！";
+      }
+    }
+    function play() {
+      let betInput = document.getElementById("bet");
+      let multiplierInput = document.getElementById("multiplier");
+      let bet = parseInt(betInput.value);
+      let multiplier = parseInt(multiplierInput.value);
+
+      if (bet > balance) {
+        document.getElementById("message").innerText = "掛け金が持ち金より多いです！";
+        return;
+      }
+      if (bet % 10 !== 0) {
+        document.getElementById("message").innerText = "掛け金は10の倍数にしてください！";
+        return;
+      }
+      if (isNaN(multiplier) || multiplier < 0) {
+        document.getElementById("message").innerText = "倍率は0以上の整数を入力してください！";
+        return;
+      }
+
+      if (multiplier === 0) {
+        balance -= bet;
+        document.getElementById("message").innerText = `没収！ -${bet}`;
+      } else {
+        let win = bet * multiplier;
+        balance += (win - bet);
+        document.getElementById("message").innerText = `${multiplier}倍！ +${win - bet}`;
+      }
+      document.getElementById("balance").innerText = balance;
+
+      // 入力欄をクリア
+      betInput.value = "";
+      multiplierInput.value = "";
+
+      // 1回押したら再認証が必要
+      document.getElementById("playBtn").disabled = true;
+      document.getElementById("password").value = "";
+    }
+  </script>
+</body>
+</html>
